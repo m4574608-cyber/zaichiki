@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Зайцы на нервах</title>
+<meta name="claude:search" content="Смешной интерактивный мультик про зайцев: капельки, мама заяц, балерины, храпак, плюхааа, сидушка и труселя. Зайцев можно тыкать, есть звук и озвучка.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#1d1433;font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#app{position:relative;width:100%;max-width:640px;height:100vh;height:100dvh;margin:0 auto;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;overflow:hidden;background:linear-gradient(#8fd8ff,#e6f8ff 62%,#8ed464 62%,#5cae45);transition:background .4s}
+#stage.night{background:linear-gradient(#1b1f55,#4b3f8f 62%,#35623a 62%,#24452b)}
+#stage.ballet{background:linear-gradient(#5b1f5e,#c2569a 62%,#b9854f 62%,#8a5a32)}
+#stage.disco{animation:disco 1.2s linear infinite}
+@keyframes disco{0%{background:#ff5da2}25%{background:#ffd23f}50%{background:#3bceac}75%{background:#7b61ff}100%{background:#ff5da2}}
+#title{position:absolute;top:10px;left:8px;right:8px;text-align:center;font-weight:900;font-size:clamp(18px,5.6vw,30px);color:#fff;text-shadow:0 3px 0 #6b2a8f;z-index:5}
+#shout{position:absolute;top:13%;left:0;right:0;text-align:center;font-weight:900;font-size:clamp(34px,11vw,72px);color:#ffef3a;-webkit-text-stroke:2px #7a1650;text-shadow:0 5px 0 #7a1650;z-index:6;pointer-events:none;opacity:0;line-height:1;padding:0 6px}
+#shout.on{animation:shoutIn .45s cubic-bezier(.2,2,.4,1) forwards,jit .12s .45s infinite}
+@keyframes shoutIn{from{opacity:0;transform:scale(.1) rotate(-20deg)}to{opacity:1;transform:scale(1)}}
+@keyframes jit{50%{transform:translate(2px,-2px) rotate(1deg)}}
+.actor{position:absolute;bottom:var(--b,10%);left:var(--x);width:var(--w);transform:translateX(-50%);cursor:pointer;z-index:2}
+.body{position:relative;transform-origin:50% 100%}
+.body svg{display:block;width:100%;height:auto;overflow:visible}
+.idle .body{animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:scale(1.04,.95)}}
+.popin .body{animation:popin .6s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes popin{from{transform:translateY(120%) scale(.4,1.5)}}
+.cry .body{animation:sob .22s infinite}
+@keyframes sob{50%{transform:translateY(5px) scale(1.05,.93)}}
+.tremble .body{animation:trem .09s infinite}
+@keyframes trem{0%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+.spin .body{animation:spin 1.1s linear infinite}
+@keyframes spin{0%{transform:scaleX(1)}25%{transform:scaleX(.1) translateY(-18px)}50%{transform:scaleX(-1)}75%{transform:scaleX(-.1) translateY(-18px)}100%{transform:scaleX(1)}}
+.jump .body{animation:jump .5s ease-out}
+@keyframes jump{45%{transform:translateY(-45px) scale(.93,1.08) rotate(6deg)}}
+.dance .body{animation:dance .5s ease-in-out infinite alternate}
+@keyframes dance{from{transform:rotate(-12deg)}to{transform:rotate(12deg) translateY(-24px)}}
+.sleep .body{animation:snore 1.6s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes snore{0%,100%{transform:rotate(-80deg) scale(1)}50%{transform:rotate(-80deg) scale(1.14)}}
+.ear{transform-box:fill-box;transform-origin:50% 100%}
+.earL{animation:ear 2.3s ease-in-out infinite}.earR{animation:ear 2.3s .4s ease-in-out infinite reverse}
+@keyframes ear{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+.nervy .ear{animation:trem .07s infinite}
+.zap{opacity:0;fill:none;stroke:#fff200;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22 14;filter:drop-shadow(0 0 4px #ff2d75)}
+.nervy .zap{opacity:1;animation:zap .3s linear infinite}
+@keyframes zap{to{stroke-dashoffset:-72}}
+.tears,.shut,.zzz{display:none}
+.cry .tears{display:block}.tear{animation:drip .5s linear infinite}
+.tear:nth-child(2){animation-delay:.25s}
+@keyframes drip{from{transform:translateY(0)}to{transform:translateY(55px);opacity:0}}
+.sleep .shut{display:block}.sleep .open{display:none}
+.talk .mouth{animation:talk .18s infinite alternate;transform-box:fill-box;transform-origin:50% 30%}
+@keyframes talk{from{transform:scale(1,.35)}to{transform:scale(1.25,1.5)}}
+.bubble{position:absolute;bottom:101%;left:50%;width:max-content;max-width:min(60vw,300px);transform:translateX(calc(-50% + var(--dx,0px)));background:#fff;border:3px solid #2b1c45;border-radius:20px;padding:8px 13px;font-weight:900;font-size:clamp(15px,4.4vw,22px);text-align:center;color:#2b1c45;z-index:8;animation:bub .25s}
+@keyframes bub{from{scale:.3;opacity:0}}
+.prop{position:absolute;z-index:3;transform:translate(-50%,0)}
+.hole{position:absolute;width:24%;height:4%;border-radius:50%;background:#4a2e1c;transform:translateX(-50%);z-index:1}
+.fx{position:absolute;pointer-events:none;z-index:7;font-weight:900;will-change:transform}
+#puddle{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(60,160,255,.55);border-radius:50% 50% 0 0/24px 24px 0 0;transition:height 3s;z-index:4;pointer-events:none}
+.shake{animation:shake .08s infinite}
+@keyframes shake{0%{transform:translate(-6px,3px)}50%{transform:translate(6px,-3px)}100%{transform:translate(-3px,-5px)}}
+#bar{display:flex;gap:8px;align-items:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+button{font-family:inherit;font-weight:900;border:0;border-radius:14px;background:#ffd23f;color:#2b1c45;cursor:pointer;box-shadow:0 4px 0 #b88a00}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a00}
+#bar>button{flex:none;padding:10px 12px;font-size:17px}
+#dots{flex:1;min-width:0;display:flex;justify-content:center}
+#bar #dots button{flex:0 1 24px;min-width:0;padding:0;height:30px;background:none;box-shadow:none;position:relative}
+#bar #dots button::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;transform:translate(-50%,-50%);border-radius:50%;background:#6d5a99}
+#bar #dots button.on::after{background:#ffd23f;width:15px;height:15px}
+#start{position:absolute;inset:0;z-index:20;background:radial-gradient(circle at 50% 40%,#8c4bc7,#1d1433);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px;color:#fff}
+#start h1{font-size:clamp(36px,11vw,64px);line-height:1.05;text-shadow:0 5px 0 #4a1670}
+#start .hero{width:42%;max-width:220px}
+#go{font-size:26px;padding:16px 34px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"></div>
+  <div id="bar">
+    <button id="replay" aria-label="Сцену заново">↻</button>
+    <div id="dots"></div>
+    <button id="sound" aria-label="Звук">🔊</button>
+    <button id="next">Дальше ▶</button>
+  </div>
+  <div id="start">
+    <h1>ЗАЙЦЫ<br>НА НЕРВАХ</h1>
+    <div class="hero actor idle" style="position:relative;left:auto;bottom:auto;transform:none"></div>
+    <p>Сделай звук погромче.<br>Зайцев можно тыкать!</p>
+    <button id="go">▶ ВЫПУСТИТЬ ЗАЙЦЕВ</button>
+  </div>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), stage=$('#stage');
+
+/* ---------- заяц ---------- */
+function hare(o={}){
+  const c=o.c||'#f4f1ee', d='#2b1c45';
+  const ear=(x,cls,r)=>`<g transform="rotate(${r} ${x} 110)"><g class="ear ${cls}"><ellipse cx="${x}" cy="55" rx="19" ry="62" fill="${c}" stroke="${d}" stroke-width="4"/><ellipse cx="${x}" cy="55" rx="8" ry="44" fill="#ffb3c7"/><path class="zap" d="M${x} 108 l-9-20 l16-14 l-15-22 l14-16 l-8-26"/></g></g>`;
+  return `<svg viewBox="0 0 200 300">
+  ${ear(72,'earL',-10)}${ear(128,'earR',10)}
+  <ellipse cx="72" cy="280" rx="30" ry="16" fill="${c}" stroke="${d}" stroke-width="4"/>
+  <ellipse cx="128" cy="280" rx="30" ry="16" fill="${c}" stroke="${d}" stroke-width="4"/>
+  <ellipse cx="100" cy="222" rx="55" ry="62" fill="${c}" stroke="${d}" stroke-width="4"/>
+  <ellipse cx="100" cy="232" rx="31" ry="40" fill="#fff" opacity=".75"/>
+  ${o.apron?`<path d="M68 195h64l14 72q-46 18-92 0z" fill="#ff7b7b" stroke="${d}" stroke-width="4"/><circle cx="100" cy="232" r="11" fill="#fff"/>`:''}
+  ${o.tutu?`<path d="M26 232q10-26 74-26t74 26l-10 16-14-12-12 16-13-13-13 16-12-16-12 16-13-16-13 13-12-16-14 12z" fill="#ff8fd0" stroke="${d}" stroke-width="4" stroke-linejoin="round"/>`:''}
+  <ellipse cx="48" cy="206" rx="15" ry="28" transform="rotate(35 48 206)" fill="${c}" stroke="${d}" stroke-width="4"/>
+  <ellipse cx="152" cy="206" rx="15" ry="28" transform="rotate(-35 152 206)" fill="${c}" stroke="${d}" stroke-width="4"/>
+  <circle cx="100" cy="142" r="55" fill="${c}" stroke="${d}" stroke-width="4"/>
+  <g class="open"><circle cx="79" cy="132" r="14" fill="#fff" stroke="${d}" stroke-width="3"/><circle cx="121" cy="132" r="14" fill="#fff" stroke="${d}" stroke-width="3"/><circle cx="81" cy="134" r="${o.scared?4:8}" fill="${d}"/><circle cx="119" cy="134" r="${o.scared?4:8}" fill="${d}"/></g>
+  <path class="shut" d="M66 134q13 12 26 0M108 134q13 12 26 0" fill="none" stroke="${d}" stroke-width="5" stroke-linecap="round"/>
+  ${o.angry?`<path d="M60 107l34 14M140 107l-34 14" stroke="${d}" stroke-width="8" stroke-linecap="round"/>`:''}
+  <ellipse cx="62" cy="158" rx="10" ry="7" fill="#ff9db8" opacity=".8"/><ellipse cx="138" cy="158" rx="10" ry="7" fill="#ff9db8" opacity=".8"/>
+  <path d="M92 153h16l-8 9z" fill="#ff6f96" stroke="${d}" stroke-width="2"/>
+  <g class="mouth"><ellipse cx="100" cy="176" rx="13" ry="9" fill="#7a1f3d" stroke="${d}" stroke-width="3"/><path d="M94 169h12v8h-12z" fill="#fff" stroke="${d}" stroke-width="1.5"/></g>
+  <path d="M68 162l-38-7M68 170l-36 6M132 162l38-7M132 170l36 6" stroke="${d}" stroke-width="2"/>
+  <g class="tears" fill="#3db5ff" stroke="#1673c4" stroke-width="2"><path class="tear" d="M70 146q-13 18 0 22t0-22z"/><path class="tear" d="M130 146q-13 18 0 22t0-22z"/></g>
+  </svg>`;
+}
+const PANTS=`<svg viewBox="0 0 120 90" width="100%"><path d="M10 8h100l8 72H72L60 46 48 80H2z" fill="#6ec6ff" stroke="#2b1c45" stroke-width="5" stroke-linejoin="round"/><path d="M10 22h100" stroke="#2b1c45" stroke-width="4"/><g font-size="20"><text x="18" y="50">🥕</text><text x="80" y="50">🥕</text><text x="24" y="74">🥕</text></g></svg>`;
+const CUSHION=`<svg viewBox="0 0 120 60" width="100%"><path d="M8 12q52-16 104 0q-10 18 0 36q-52 16-104 0q10-18 0-36z" fill="#ff6f61" stroke="#2b1c45" stroke-width="5"/><circle cx="60" cy="30" r="6" fill="#ffd23f"/></svg>`;
+
+/* ---------- звук ---------- */
+let ac,muted=false;
+function tone(f,dur,{type='sine',to=f,vol=.18,at=0}={}){
+  if(!ac||muted)return;
+  const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur);
+}
+function noise(dur,freq,{vol=.4,at=0,swell=false}={}){
+  if(!ac||muted)return;
+  const t=ac.currentTime+at,n=Math.floor(ac.sampleRate*dur),b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);
+  for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(swell?Math.sin(Math.PI*i/n):1-i/n);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=b;f.type='lowpass';f.frequency.value=freq;g.gain.value=vol;
+  s.connect(f).connect(g).connect(ac.destination);s.start(t);
+}
+const sfx={
+  pop:(at=0)=>tone(200,.18,{to:900,at}),
+  cry:()=>{for(let i=0;i<6;i++)tone(900,.22,{to:450,type:'triangle',at:i*.24,vol:.12})},
+  boom:()=>{tone(120,.7,{to:35,type:'square',vol:.25});noise(.6,500)},
+  snore:()=>{noise(1.1,350,{vol:.9,swell:true});tone(70,1.1,{to:95,type:'sawtooth',vol:.12});tone(900,.6,{to:1500,at:1.2,vol:.07})},
+  punch:()=>{noise(.15,1800,{vol:.8});tone(180,.2,{to:60,type:'square'})},
+  splash:()=>{noise(.8,2500,{vol:.6});tone(600,.4,{to:90})},
+  zap:()=>{for(let i=0;i<22;i++)tone(300+Math.random()*1600,.06,{type:'square',at:i*.07,vol:.05})},
+  waltz:()=>[523,659,784,659,587,740,880,740,659,784,988,784,1047].forEach((f,i)=>tone(f,.3,{type:'triangle',at:i*.24,vol:.13})),
+  fanfare:()=>[392,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.25,{type:'square',at:i*.14,vol:.09})),
+  disco:()=>{for(let i=0;i<16;i++){tone(110,.15,{to:50,at:i*.4,vol:.3});noise(.07,6000,{at:i*.4+.2,vol:.2});tone([523,659,784,880][i%4],.2,{type:'square',at:i*.4+.2,vol:.05})}},
+  squeak:()=>tone(700,.15,{to:1800,type:'triangle'})
+};
+
+/* ---------- сцена и сценарий ---------- */
+let run=0;
+const CANCEL=Symbol();
+const wait=(ms,id)=>new Promise((ok,no)=>setTimeout(()=>id===run?ok():no(CANCEL),ms));
+function speak(text,pitch,rate){
+  return new Promise(done=>{
+    if(muted||!('speechSynthesis' in window))return done();
+    const u=new SpeechSynthesisUtterance(text.toLowerCase());
+    u.lang='ru-RU';u.pitch=pitch;u.rate=rate;
+    const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ru'));
+    if(v)u.voice=v;
+    u.onend=u.onerror=done;speechSynthesis.speak(u);
+  });
+}
+async function say(a,text,id,{pitch=1.8,rate=1.1,who=[a]}={}){
+  if(id!==run)throw CANCEL;
+  const b=document.createElement('div');b.className='bubble';b.textContent=text;a.append(b);
+  const r=b.getBoundingClientRect(),s=stage.getBoundingClientRect();
+  const dx=r.left<s.left+6?s.left+6-r.left:r.right>s.right-6?s.right-6-r.right:0;
+  b.style.setProperty('--dx',dx+'px');
+  who.forEach(x=>x.classList.add('talk'));
+  const min=800+text.length*65;
+  await Promise.race([Promise.all([speak(text,pitch,rate),wait(min,id)]),wait(min+2500,id)]);
+  if(id!==run)throw CANCEL;
+  who.forEach(x=>x.classList.remove('talk'));b.remove();
+}
+function add(x,w,opts={},cls='idle popin',b=12){
+  const a=document.createElement('div');
+  a.className='actor '+cls;a.style.cssText=`--x:${x}%;--w:${w}%;--b:${b}%`;
+  a.innerHTML=`<div class="body">${hare(opts)}</div>`;
+  stage.append(a);
+  if(cls.includes('popin'))setTimeout(()=>a.classList.remove('popin'),650);
+  return a;
+}
+function prop(html,x,b,w,cls='prop'){
+  const p=document.createElement('div');p.className=cls;
+  p.style.cssText=`left:${x}%;bottom:${b}%;${w?'width:'+w+'%':''}`;p.innerHTML=html;stage.append(p);return p;
+}
+function shout(t){const s=$('#shout');s.textContent=t;s.className='';void s.offsetWidth;s.className=t?'on':''}
+function shake(ms=500){stage.classList.add('shake');setTimeout(()=>stage.classList.remove('shake'),ms)}
+function fly(char,x,y,dx,dy,ms=900,size=28){
+  const e=document.createElement('div');e.className='fx';e.textContent=char;
+  e.style.cssText=`left:${x}%;top:${y}%;font-size:${size}px`;stage.append(e);
+  e.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${dx}deg)`,opacity:0}],{duration:ms,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove();
+}
+const burst=(char,x,y,n=18,r=220)=>{for(let i=0;i<n;i++)fly(char,x,y,(Math.random()-.5)*r*2,(Math.random()-.6)*r*1.5,700+Math.random()*700,18+Math.random()*26)};
+const to=(a,x,b)=>{a.style.transition='left .5s,bottom .5s';a.style.setProperty('--x',x+'%');if(b!==undefined)a.style.setProperty('--b',b+'%')};
+
+const scenes=[
+{t:'Зайцы и капельки',async play(id){
+  [18,50,82].forEach(x=>prop('',x,10.5,0,'hole'));
+  await wait(600,id);
+  const z=[];
+  for(const [i,x] of [18,50,82].entries()){sfx.pop();z.push(add(x,31,{c:['#f4f1ee','#d9b89a','#c9ccd6'][i]}));await wait(350,id)}
+  shout('КАПЕЛЬКИ!');await say(z[1],'КАПЕЛЬКИ-И-И!',id,{who:z});
+  z.forEach(a=>a.classList.add('cry'));sfx.cry();
+  prop('',0,0,0,'').id='puddle';
+  setTimeout(()=>{const p=$('#puddle');if(p&&id===run)p.style.height='22%'},50);
+  for(let i=0;i<14;i++){fly('💧',[18,50,82][i%3],62,(Math.random()-.5)*160,-60-Math.random()*90);await wait(130,id)}
+  await say(z[0],'А-А-А! КАПЕЛЬКИ!',id);
+  await say(z[2],'УА-А-А-А!',id,{pitch:2});
+}},
+{t:'Мама заяц',async play(id){
+  const k=[18,50,82].map(x=>add(x,25,{},'cry popin',6));
+  sfx.cry();await wait(900,id);
+  const m=add(50,50,{c:'#c99b77',apron:true,angry:true},'popin',23);m.style.zIndex=1;
+  sfx.boom();shake(900);shout('А НУ ТИХО!!!');
+  await say(m,'А НУ ПЕРЕСТАЛИ РЕВЕТЬ!!!',id,{pitch:.9,rate:1.25});
+  shout('');k.forEach(a=>a.classList.replace('cry','idle'));
+  await wait(400,id);
+  await say(k[1],'Покричишь — ничего не изменится.',id,{who:k,pitch:1.6,rate:.85});
+  m.classList.add('tremble');sfx.boom();shake(700);
+  await say(m,'ЧТО-О-О-О?!',id,{pitch:.8});
+  m.classList.remove('tremble');
+  await say(k[0],'Ничего. Не. Изменится.',id,{who:k,rate:.7});
+  await say(m,'…а ведь правда.',id,{pitch:1,rate:.8});
+}},
+{t:'Балерины на нервах',bg:'ballet',async play(id){
+  const z=[18,50,82].map(x=>add(x,31,{tutu:true},'spin',14));
+  sfx.waltz();burst('✨',50,35,14);
+  await say(z[1],'Мы теперь балерины!',id,{who:z});
+  await say(z[0],'Па-де-де… па-де-ДЕ!',id);
+  z.forEach(a=>{a.classList.replace('spin','tremble');a.classList.add('nervy')});
+  shout('НЕРВЫ!');sfx.zap();
+  await say(z[2],'Я НА НЕРВАХ!',id);
+  sfx.zap();shout('ПО УШАМ!');
+  await say(z[1],'НЕРВЫ ИДУТ ПО УШАМ!',id,{who:z,rate:1.4,pitch:2});
+  z.forEach(a=>a.classList.replace('tremble','spin'));sfx.zap();sfx.waltz();
+  for(let i=0;i<10;i++){fly('⚡',[18,50,82][i%3],40,(Math.random()-.5)*200,-120);await wait(160,id)}
+}},
+{t:'Храпак',bg:'night',async play(id){
+  prop('🌙',84,70,0).style.fontSize='48px';
+  const a=add(16,27,{c:'#c9ccd6'}),b=add(84,27,{c:'#d9b89a'}),s=add(48,36,{},'sleep',2);
+  await say(a,'Тс-с-с… он даёт храпака.',id,{rate:.85});
+  for(let i=0;i<2;i++){
+    shout(i?'ХР-Р-Р-Р-Р!!!':'ХРРР…');sfx.snore();shake(900);
+    for(let j=0;j<6;j++){fly('Z',46,66,40+Math.random()*90,-180-Math.random()*80,1400,24+j*7);await wait(200,id)}
+    await wait(600,id);
+    if(i){to(a,14,58);to(b,86,62);a.classList.add('tremble');b.classList.add('tremble')}
+  }
+  shout('');
+  await say(b,'НАС СДУЛО ХРАПАКОМ!',id);
+  await say(s,'…пи-пи-пи… морковочка…',id,{pitch:1.2,rate:.7});
+}},
+{t:'Плюхааа!',async play(id){
+  const a=add(16,37,{}),b=add(84,37,{c:'#d9b89a'});
+  await say(a,'Ну что, по кулачкам?',id);
+  await say(b,'ПО КУЛАЧКАМ!',id,{pitch:1.5});
+  to(a,33);to(b,67);await wait(520,id);
+  const f=prop('👊💥🤛',50,30,0);f.style.fontSize='clamp(40px,13vw,70px)';f.style.whiteSpace='nowrap';
+  sfx.punch();shake(400);burst('⭐',50,62,16,180);await wait(700,id);
+  f.remove();a.classList.add('jump');b.classList.add('jump');
+  shout('ПЛЮХАААА!');sfx.splash();burst('💦',50,75,34,300);
+  await say(a,'ПЛЮХААААА!',id,{who:[a,b],rate:.7});
+  await wait(600,id);
+}},
+{t:'Сидушка и труселя',async play(id){
+  const a=add(26,39,{}),t=add(77,35,{c:'#c9ccd6',scared:true},'tremble popin');
+  const c=prop(CUSHION,26,9,30);
+  await wait(500,id);
+  shout('СИДУШКА!');await say(a,'Я ДАЮ СИДУШКУ!',id,{rate:.95});
+  sfx.pop();c.animate([{left:'26%'},{left:'50%',bottom:'45%'},{left:'50%'}],{duration:900,fill:'forwards'});
+  await wait(900,id);shout('');
+  await say(t,'Ой… ой… мне страшно…',id,{pitch:2,rate:.9});
+  await say(t,'А Я ДАЮ ТРУСЕЛЯ!',id,{pitch:2,rate:1.3});
+  shout('ТРУСЕЛЯ!');sfx.fanfare();
+  const p=prop(PANTS,77,24,28);
+  p.animate([{transform:'translate(-50%,0) scale(.2)'},{transform:'translate(-50%,-90px) rotate(720deg) scale(1.3)'}],{duration:1100,fill:'forwards'});
+  await wait(1300,id);
+  await say(a,'Вот это щедрость!',id);
+}},
+{t:'Добавка: Морковка',async play(id){
+  const z=[22,78].map(x=>add(x,30,{c:x<50?'#f4f1ee':'#d9b89a'}));
+  const k=prop('<div style="font-size:clamp(70px,24vw,130px)">🥕</div>',-20,14,0);
+  k.style.transition='left 1s';await wait(100,id);k.style.left='50%';sfx.pop();await wait(1100,id);
+  await say(k,'А МЕНЯ КТО-НИБУДЬ СПРОСИЛ?!',id,{pitch:.6});
+  await say(z[0],'ОБЕД ПРИШЁЛ!',id);
+  shout('БЕЖИМ!');sfx.boom();k.style.left='125%';
+  await wait(250,id);z.forEach(a=>{a.classList.add('dance');to(a,125)});await wait(1100,id);
+  shout('');k.style.left='-25%';z.forEach(a=>{a.style.transition='none';a.style.setProperty('--x','-25%')});
+  k.style.transition='none';await wait(60,id);
+  k.style.transition='left 1.6s';k.style.left='125%';
+  z.forEach(a=>{a.style.transition='left 1.6s';a.style.setProperty('--x','125%')});
+  await wait(350,id);k.style.left='-25%';z.forEach(a=>a.style.setProperty('--x','-25%'));await wait(1500,id);
+  const m=add(50,44,{c:'#c99b77',apron:true,angry:true});
+  await say(m,'ПОКРИЧУ-КА Я ЕЩЁ РАЗ!',id,{pitch:.9});
+  await say(m,'…хотя ничего не изменится.',id,{pitch:.9,rate:.8});
+}},
+{t:'Дискотека! Тыкай зайцев',bg:'disco',async play(id){
+  const z=[add(18,30,{tutu:true},'dance',34),add(50,30,{c:'#c99b77',apron:true},'dance',40),add(82,30,{c:'#c9ccd6',scared:true},'dance',34),
+           add(30,32,{c:'#d9b89a'},'dance',7),add(70,32,{},'dance',7)];
+  prop(PANTS,82,58,20);prop(CUSHION,50,3,26);
+  shout('ФИНАЛ!');sfx.disco();
+  await say(z[1],'ПЛЮХА! СИДУШКА! ТРУСЕЛЯ!',id,{who:z});
+  for(;;){burst(['🎉','🥕','💧','✨'][Math.floor(Math.random()*4)],20+Math.random()*60,30,7,170);await wait(600,id)}
+}}
+];
+
+let cur=0;
+async function play(i){
+  cur=(i+scenes.length)%scenes.length;const id=++run,sc=scenes[cur];
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+  stage.className=sc.bg||'';
+  stage.innerHTML=`<div id="title">${cur+1}. ${sc.t}</div><div id="shout"></div>`;
+  [...$('#dots').children].forEach((d,j)=>d.classList.toggle('on',j===cur));
+  try{
+    await sc.play(id);
+    await wait(1600,id);
+    play(cur+1);
+  }catch(e){if(e!==CANCEL)throw e}
+}
+scenes.forEach((s,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',s.t);b.onclick=()=>play(i);$('#dots').append(b)});
+stage.addEventListener('pointerdown',e=>{
+  const a=e.target.closest('.actor');if(!a||a.classList.contains('sleep'))return;
+  sfx.squeak();a.classList.remove('jump');void a.offsetWidth;a.classList.add('jump');
+  const s=stage.getBoundingClientRect();
+  fly(['Ой!','Капелька!','Плюх!','Не тыкай!','💧'][Math.floor(Math.random()*5)],(e.clientX-s.left)/s.width*100-6,(e.clientY-s.top)/s.height*100-6,0,-80);
+  setTimeout(()=>a.classList.remove('jump'),500);
+});
+$('#start .hero').innerHTML=`<div class="body">${hare()}</div>`;
+$('#go').onclick=()=>{
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(C){ac=new C();ac.resume()}
+  $('#start').hidden=true;play(0);
+};
+$('#next').onclick=()=>play(cur+1);
+$('#replay').onclick=()=>play(cur);
+$('#sound').onclick=e=>{muted=!muted;e.currentTarget.textContent=muted?'🔇':'🔊';if(muted){speechSynthesis?.cancel();ac?.suspend()}else ac?.resume()};
+</script>
+</body>
+</html>
